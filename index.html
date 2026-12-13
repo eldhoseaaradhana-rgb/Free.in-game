@@ -1588,7 +1588,13 @@
             };
         }
 
-        // --- 10. INITIALIZE APP ---
+        // --- 10. INITIALIZE APP ---function switchTab(tabName) {
+  document.querySelectorAll('nav button').forEach(button => {
+    button.classList.remove('nav-tab-active');
+  });
+  document.getElementById(`tab-${tabName}`).classList.add('nav-tab-active');
+}
+
         window.onload = function () {
             loadState();
             updateAllUI();
