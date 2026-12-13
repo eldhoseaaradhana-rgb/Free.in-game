@@ -1,11 +1,1616 @@
+```html
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ml">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Arcade Hub</title>
+    <title>ARCADE HUB | കളർഫുൾ ഗെയിമിംഗ് പോർട്ടൽ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans Malayalam & Orbitron/Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;600;700;800&family=Orbitron:wght@600;800;900&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Canvas Confetti for Level Up Celebrations -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --bg-dark: #090514;
+            --card-bg: rgba(24, 16, 48, 0.75);
+            --neon-pink: #ff007f;
+            --neon-cyan: #00f0ff;
+            --neon-purple: #9d4edd;
+            --neon-yellow: #ffbe0b;
+        }
+
+        body {
+            font-family: 'Poppins', 'Noto Sans Malayalam', sans-serif;
+            background-color: var(--bg-dark);
+            color: #ffffff;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(255, 0, 127, 0.18) 0%, transparent 40%),
+                radial-gradient(circle at 85% 30%, rgba(0, 240, 255, 0.18) 0%, transparent 40%),
+                radial-gradient(circle at 50% 85%, rgba(157, 78, 221, 0.22) 0%, transparent 50%);
+            min-height: 100vh;
+        }
+
+        .font-arcade {
+            font-family: 'Orbitron', 'Noto Sans Malayalam', sans-serif;
+        }
+
+        /* Animated Gradient Background Text */
+        .gradient-text {
+            background: linear-gradient(90deg, #ff007f, #ffbe0b, #00f0ff, #9d4edd);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientFlow 6s ease infinite;
+        }
+
+        @keyframes gradientFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .game-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            border-color: rgba(0, 240, 255, 0.5);
+            box-shadow: 0 12px 35px rgba(0, 240, 255, 0.25), 0 0 15px rgba(255, 0, 127, 0.2);
+        }
+
+        /* Neon Buttons */
+        .btn-neon-pink {
+            background: linear-gradient(135deg, #ff007f 0%, #9d4edd 100%);
+            box-shadow: 0 4px 20px rgba(255, 0, 127, 0.45);
+            transition: all 0.25s ease;
+        }
+        .btn-neon-pink:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 28px rgba(255, 0, 127, 0.75);
+        }
+
+        .btn-neon-cyan {
+            background: linear-gradient(135deg, #00f0ff 0%, #3a86ff 100%);
+            color: #05020d;
+            font-weight: 700;
+            box-shadow: 0 4px 20px rgba(0, 240, 255, 0.4);
+            transition: all 0.25s ease;
+        }
+        .btn-neon-cyan:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 28px rgba(0, 240, 255, 0.75);
+        }
+
+        /* Floating Animation */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float {
+            animation: float 4s ease-in-out infinite;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #090514;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #ff007f, #00f0ff);
+            border-radius: 10px;
+        }
+
+        /* Game Canvas Container */
+        #game-canvas {
+            background: #0c081d;
+            border-radius: 16px;
+            display: block;
+            touch-action: none;
+        }
+
+        /* Nav Tab Active State */
+        .nav-tab.active {
+            background: linear-gradient(135deg, rgba(255, 0, 127, 0.25), rgba(0, 240, 255, 0.25));
+            border: 1px solid rgba(0, 240, 255, 0.6);
+            color: #00f0ff;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+        }
+    </style>
 </head>
-<body>
-    <h1>Welcome to My Game Page</h1>
+<body class="flex flex-col min-h-screen">
+
+    <!-- Toast Notification Container (Replaces alert()) -->
+    <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-3 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 glass-card border-b border-white/10 px-4 py-3">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand Logo -->
+            <div onclick="switchTab('home')" class="flex items-center gap-3 cursor-pointer group">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-pink-500 via-purple-600 to-cyan-400 flex items-center justify-center text-2xl shadow-lg group-hover:rotate-12 transition-transform">
+                    🎮
+                </div>
+                <div>
+                    <h1 class="font-arcade text-xl sm:text-2xl font-black tracking-wider gradient-text">ARCADE HUB</h1>
+                    <p class="text-[11px] text-cyan-300 font-medium tracking-wide">കളിക്കാം • ജയിക്കാം • ലെവൽ ഉയർത്താം</p>
+                </div>
+            </div>
+
+            <!-- Navigation Links (Desktop & Mobile Friendly) -->
+            <nav class="flex items-center gap-1.5 sm:gap-2 order-3 md:order-2 w-full md:w-auto justify-center bg-black/30 p-1.5 rounded-2xl border border-white/10">
+                <button onclick="switchTab('home')" id="nav-home" class="nav-tab active flex-1 md:flex-none px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all">
+                    <i class="fas fa-home"></i> <span>ഹോം</span>
+                </button>
+                <button onclick="switchTab('games')" id="nav-games" class="nav-tab flex-1 md:flex-none px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all">
+                    <i class="fas fa-gamepad"></i> <span>ഗെയിമുകൾ</span>
+                </button>
+                <button onclick="switchTab('profile')" id="nav-profile" class="nav-tab flex-1 md:flex-none px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all">
+                    <i class="fas fa-user-astronaut"></i> <span>പ്രൊഫൈൽ</span>
+                </button>
+                <button onclick="switchTab('owner')" id="nav-owner" class="nav-tab flex-1 md:flex-none px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 transition-all text-amber-300">
+                    <i id="owner-lock-icon" class="fas fa-lock"></i> <span>ഓണർ</span>
+                </button>
+            </nav>
+
+            <!-- Mini Profile XP Pill -->
+            <div onclick="switchTab('profile')" class="order-2 md:order-3 flex items-center gap-2.5 bg-white/5 hover:bg-white/10 border border-white/15 px-3 py-1.5 rounded-2xl cursor-pointer transition">
+                <div id="header-avatar" class="w-8 h-8 rounded-full bg-gradient-to-r from-amber-400 to-pink-500 flex items-center justify-center text-base shadow">
+                    👾
+                </div>
+                <div class="text-left">
+                    <div class="flex items-center gap-1.5">
+                        <span id="header-username" class="text-xs font-bold text-white max-w-[80px] truncate">Player1</span>
+                        <span class="px-1.5 py-0.5 text-[10px] font-arcade font-bold rounded-md bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">
+                            LVL <span id="header-level">1</span>
+                        </span>
+                    </div>
+                    <div class="w-20 h-1.5 bg-gray-800 rounded-full overflow-hidden mt-1">
+                        <div id="header-xp-bar" class="h-full bg-gradient-to-r from-pink-500 to-cyan-400 transition-all duration-500" style="width: 20%;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- ==================== 1. HOME TAB (ഹോം) ==================== -->
+        <section id="tab-home" class="space-y-10 animate-fadeIn">
+            <!-- Hero Banner -->
+            <div class="relative rounded-3xl overflow-hidden glass-card p-6 sm:p-10 lg:p-12 border border-pink-500/30">
+                <div class="absolute -top-24 -right-24 w-72 h-72 bg-pink-600/30 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-cyan-500/30 rounded-full blur-3xl pointer-events-none"></div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-10">
+                    <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
+                        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/20 text-xs sm:text-sm text-amber-300 font-semibold">
+                            <span>🔥</span> <span>സ്വാഗതം ഗെയിമർ! പുതിയ ലെവലുകൾ കീഴടക്കാം</span>
+                        </div>
+                        <h2 class="text-3xl sm:text-5xl font-extrabold leading-tight">
+                            നിങ്ങളുടെ പ്രിയപ്പെട്ട <span class="gradient-text">കളർഫുൾ ഗെയിമിംഗ്</span> ലോകം!
+                        </h2>
+                        <p class="text-gray-300 text-sm sm:text-base max-w-2xl mx-auto lg:mx-0 leading-relaxed">
+                            രസകരമായ മിനി ഗെയിമുകൾ കളിക്കൂ, പോയിന്റുകളും XP-യും നേടി നിങ്ങളുടെ പ്രൊഫൈൽ ലെവൽ ഉയർത്തൂ. പുതിയ ഗെയിമുകൾ ചേർക്കാനും നിയന്ത്രിക്കാനും ഓണർ പാനൽ സന്ദർശിക്കൂ.
+                        </p>
+                        <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4 pt-2">
+                            <button onclick="switchTab('games')" class="btn-neon-pink px-6 py-3.5 rounded-2xl font-bold text-white flex items-center gap-2 text-sm sm:text-base">
+                                <i class="fas fa-play"></i> <span>ഇപ്പോൾ കളിക്കാം (Play Now)</span>
+                            </button>
+                            <button onclick="switchTab('profile')" class="px-6 py-3.5 rounded-2xl font-bold bg-white/10 hover:bg-white/20 border border-white/20 text-cyan-300 flex items-center gap-2 text-sm sm:text-base transition">
+                                <i class="fas fa-trophy"></i> <span>എന്റെ പ്രൊഫൈൽ</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Hero Stats / Floating Graphic -->
+                    <div class="lg:col-span-5 flex justify-center">
+                        <div class="relative w-full max-w-sm glass-card rounded-3xl p-6 border border-cyan-400/30 animate-float">
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-xs font-arcade text-cyan-300 uppercase tracking-widest">PLAYER STATUS</span>
+                                <span class="px-2.5 py-1 rounded-full bg-green-500/20 text-green-300 text-xs font-bold">● ONLINE</span>
+                            </div>
+                            <div class="flex items-center gap-4 mb-5">
+                                <div id="hero-avatar" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-pink-500 to-amber-400 flex items-center justify-center text-4xl shadow-lg">
+                                    👾
+                                </div>
+                                <div>
+                                    <h3 id="hero-username" class="text-xl font-bold text-white">Player1</h3>
+                                    <p class="text-sm text-amber-300 font-semibold">ലെവൽ <span id="hero-level">1</span> • <span id="hero-rank">തുടക്കക്കാരൻ (Rookie)</span></p>
+                                </div>
+                            </div>
+                            <div class="space-y-2">
+                                <div class="flex justify-between text-xs text-gray-300">
+                                    <span>XP പുരോഗതി (Progress)</span>
+                                    <span id="hero-xp-text">0 / 100 XP</span>
+                                </div>
+                                <div class="w-full h-3 bg-black/50 rounded-full overflow-hidden p-0.5 border border-white/10">
+                                    <div id="hero-xp-bar" class="h-full rounded-full bg-gradient-to-r from-pink-500 via-amber-400 to-cyan-400 transition-all duration-500" style="width: 0%;"></div>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3 mt-5 pt-4 border-t border-white/10 text-center">
+                                <div class="bg-white/5 rounded-xl p-2.5">
+                                    <p class="text-xs text-gray-400">ആകെ ഗെയിമുകൾ</p>
+                                    <p id="hero-total-games" class="text-lg font-arcade font-bold text-pink-400">5</p>
+                                </div>
+                                <div class="bg-white/5 rounded-xl p-2.5">
+                                    <p class="text-xs text-gray-400">കളിച്ച തവണ</p>
+                                    <p id="hero-played-count" class="text-lg font-arcade font-bold text-cyan-400">0</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Featured Games Section on Home -->
+            <div>
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h3 class="text-xl sm:text-2xl font-bold flex items-center gap-2">
+                            <span>🔥</span> <span>ജനപ്രിയ ഗെയിമുകൾ (Featured Games)</span>
+                        </h3>
+                        <p class="text-xs sm:text-sm text-gray-400">ഏതെങ്കിലും ഗെയിം തിരഞ്ഞെടുത്ത് ഉടൻ കളിച്ചു തുടങ്ങൂ!</p>
+                    </div>
+                    <button onclick="switchTab('games')" class="text-sm font-semibold text-cyan-400 hover:text-cyan-300 flex items-center gap-1">
+                        <span>എല്ലാം കാണുക</span> <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+
+                <div id="home-featured-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 2. GAMES TAB (ഗെയിമുകൾ) ==================== -->
+        <section id="tab-games" class="hidden space-y-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 glass-card p-5 rounded-3xl">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold gradient-text">ഗെയിം സോൺ (All Games)</h2>
+                    <p class="text-xs sm:text-sm text-gray-300 mt-1">ഓരോ ഗെയിം കളിക്കുമ്പോഴും നിങ്ങൾക്ക് XP ലഭിക്കും!</p>
+                </div>
+
+                <!-- Category Filter & Search -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="filterGames('all')" class="cat-btn active px-3.5 py-2 rounded-xl text-xs font-bold bg-pink-600 text-white transition">എല്ലാം (All)</button>
+                    <button onclick="filterGames('Action')" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-gray-200 transition">ആക്ഷൻ (Action)</button>
+                    <button onclick="filterGames('Arcade')" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-gray-200 transition">ആർക്കേഡ് (Arcade)</button>
+                    <button onclick="filterGames('Puzzle')" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-gray-200 transition">പസിൽ (Puzzle)</button>
+                    <button onclick="filterGames('Custom')" class="cat-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-amber-300 transition">ഓണർ സ്പെഷ്യൽ</button>
+                </div>
+            </div>
+
+            <!-- All Games Grid -->
+            <div id="all-games-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Populated via JS -->
+            </div>
+        </section>
+
+        <!-- ==================== 3. PROFILE TAB (പ്രൊഫൈൽ) ==================== -->
+        <section id="tab-profile" class="hidden space-y-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left Column: Profile Card & Avatar Customization -->
+                <div class="lg:col-span-5 glass-card rounded-3xl p-6 sm:p-8 border border-purple-500/30 space-y-6">
+                    <div class="text-center">
+                        <div class="relative inline-block">
+                            <div id="profile-avatar-display" class="w-28 h-28 mx-auto rounded-3xl bg-gradient-to-tr from-pink-500 via-purple-500 to-cyan-400 flex items-center justify-center text-6xl shadow-2xl border-4 border-white/20">
+                                👾
+                            </div>
+                            <span class="absolute -bottom-2 -right-2 px-3 py-1 rounded-xl bg-amber-400 text-black font-arcade font-black text-xs shadow-lg">
+                                LVL <span id="profile-level-badge">1</span>
+                            </span>
+                        </div>
+
+                        <!-- Editable Username -->
+                        <div class="mt-5 flex items-center justify-center gap-2">
+                            <input type="text" id="profile-username-input" maxlength="16" class="bg-white/10 border border-white/20 rounded-xl px-3 py-1.5 text-center font-bold text-lg text-white focus:outline-none focus:border-cyan-400 w-48" value="Player1">
+                            <button onclick="saveUsername()" class="p-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/40 text-cyan-300 border border-cyan-400/40 transition" title="പേര് സേവ് ചെയ്യുക">
+                                <i class="fas fa-check"></i>
+                            </button>
+                        </div>
+                        <p id="profile-rank-title" class="text-sm font-semibold text-pink-400 mt-1">തുടക്കക്കാരൻ (Rookie Gamer)</p>
+                    </div>
+
+                    <!-- Choose Avatar -->
+                    <div>
+                        <p class="text-xs text-gray-400 mb-2.5 text-center font-semibold">അവതാർ തിരഞ്ഞെടുക്കുക (Select Avatar):</p>
+                        <div class="flex flex-wrap justify-center gap-2" id="avatar-selector">
+                            <button onclick="selectAvatar('👾')" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/25 text-xl flex items-center justify-center transition">👾</button>
+                            <button onclick="selectAvatar('🚀')" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/25 text-xl flex items-center justify-center transition">🚀</button>
+                            <button onclick="selectAvatar('🦊')" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/25 text-xl flex items-center justify-center transition">🦊</button>
+                            <button onclick="selectAvatar('🤖')" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/25 text-xl flex items-center justify-center transition">🤖</button>
+                            <button onclick="selectAvatar('🐉')" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/25 text-xl flex items-center justify-center transition">🐉</button>
+                            <button onclick="selectAvatar('👑')" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/25 text-xl flex items-center justify-center transition">👑</button>
+                            <button onclick="selectAvatar('⚡')" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/25 text-xl flex items-center justify-center transition">⚡</button>
+                        </div>
+                    </div>
+
+                    <!-- Level & XP Bar -->
+                    <div class="bg-black/30 rounded-2xl p-4 border border-white/10 space-y-2">
+                        <div class="flex justify-between items-center text-xs font-bold">
+                            <span class="text-cyan-300">ലെവൽ <span id="profile-curr-lvl">1</span></span>
+                            <span class="text-amber-300"><span id="profile-xp-curr">0</span> / <span id="profile-xp-next">100</span> XP</span>
+                        </div>
+                        <div class="w-full h-4 bg-gray-900 rounded-full overflow-hidden p-0.5 border border-white/10">
+                            <div id="profile-xp-bar" class="h-full rounded-full bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-400 transition-all duration-500" style="width: 0%;"></div>
+                        </div>
+                        <p class="text-[11px] text-gray-400 text-center pt-1">അടുത്ത ലെവലിലേക്ക് <span id="profile-xp-remaining" class="text-white font-bold">100</span> XP കൂടി വേണം!</p>
+                    </div>
+                </div>
+
+                <!-- Right Column: Stats & Achievements -->
+                <div class="lg:col-span-7 space-y-6">
+                    <!-- Stats Grid -->
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                        <div class="glass-card rounded-2xl p-5 border-l-4 border-pink-500">
+                            <p class="text-xs text-gray-400">ആകെ XP (Total XP)</p>
+                            <p id="stat-total-xp" class="text-2xl sm:text-3xl font-arcade font-black text-pink-400 mt-1">0</p>
+                        </div>
+                        <div class="glass-card rounded-2xl p-5 border-l-4 border-cyan-400">
+                            <p class="text-xs text-gray-400">കളിച്ച ഗെയിമുകൾ</p>
+                            <p id="stat-games-played" class="text-2xl sm:text-3xl font-arcade font-black text-cyan-400 mt-1">0</p>
+                        </div>
+                        <div class="glass-card rounded-2xl p-5 border-l-4 border-amber-400 col-span-2 sm:col-span-1">
+                            <p class="text-xs text-gray-400">ഉയർന്ന സ്കോർ (Best)</p>
+                            <p id="stat-high-score" class="text-2xl sm:text-3xl font-arcade font-black text-amber-400 mt-1">0</p>
+                        </div>
+                    </div>
+
+                    <!-- Achievements / Badges (നേട്ടങ്ങൾ) -->
+                    <div class="glass-card rounded-3xl p-6 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-lg sm:text-xl font-bold flex items-center gap-2">
+                                <span>🏅</span> <span>നേട്ടങ്ങളും ബാഡ്ജുകളും (Achievements)</span>
+                            </h3>
+                            <span id="badge-count" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-500/20 text-amber-300">0 / 6 Unlocked</span>
+                        </div>
+                        <div id="badges-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 4. OWNER ADMIN TAB (ഓണർ പാനൽ) ==================== -->
+        <section id="tab-owner" class="hidden space-y-6">
+            <!-- Owner Login Gate (Shown when NOT logged in as Owner) -->
+            <div id="owner-login-gate" class="max-w-md mx-auto glass-card rounded-3xl p-8 border border-amber-400/40 text-center space-y-5 my-8">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-3xl text-black shadow-lg">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-extrabold text-amber-300">ഓണർ കൺട്രോൾ ലോക്ക്</h2>
+                    <p class="text-xs sm:text-sm text-gray-300 mt-1">പുതിയ ഗെയിമുകൾ ആഡ് ചെയ്യാനും ഡിലീറ്റ് ചെയ്യാനും ഓണർക്ക് മാത്രമേ സാധിക്കൂ.</p>
+                </div>
+
+                <div class="bg-amber-500/10 border border-amber-400/30 rounded-xl p-3 text-xs text-amber-200">
+                    <i class="fas fa-info-circle mr-1"></i> ടെസ്റ്റിംഗിനുള്ള ഡിഫോൾട്ട് ഓണർ PIN: <strong class="font-arcade text-amber-400 text-sm">1234</strong>
+                </div>
+
+                <form onsubmit="verifyOwnerPin(event)" class="space-y-4">
+                    <input type="password" id="owner-pin-input" maxlength="8" placeholder="ഓണർ PIN നൽകുക (1234)" required
+                        class="w-full bg-black/40 border border-white/20 rounded-2xl px-4 py-3.5 text-center font-arcade text-xl tracking-widest text-amber-300 focus:outline-none focus:border-amber-400">
+                    <button type="submit" class="w-full py-3.5 rounded-2xl font-bold bg-gradient-to-r from-amber-400 to-orange-500 text-black hover:opacity-95 shadow-lg transition">
+                        <i class="fas fa-unlock mr-2"></i> ഓണർ പാനൽ തുറക്കുക
+                    </button>
+                </form>
+            </div>
+
+            <!-- Owner Dashboard (Shown ONLY after PIN verification) -->
+            <div id="owner-dashboard" class="hidden space-y-8">
+                <!-- Header Banner -->
+                <div class="glass-card rounded-3xl p-6 border border-amber-400/40 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-400 text-black flex items-center justify-center text-2xl font-bold">
+                            👑
+                        </div>
+                        <div>
+                            <h2 class="text-xl sm:text-2xl font-extrabold text-amber-300">ഓണർ അഡ്മിൻ പാനൽ (Owner Mode Active)</h2>
+                            <p class="text-xs text-gray-300">ഇവിടെ നിന്നും നിങ്ങൾക്ക് പുതിയ ഗെയിമുകൾ ചേർക്കാനും നിലവിലുള്ളവ നിയന്ത്രിക്കാനും സാധിക്കും.</p>
+                        </div>
+                    </div>
+                    <button onclick="logoutOwner()" class="px-4 py-2.5 rounded-xl bg-red-500/20 hover:bg-red-500/40 border border-red-500/40 text-red-300 text-xs font-bold flex items-center gap-2 transition">
+                        <i class="fas fa-sign-out-alt"></i> <span>ഓണർ ലോക്ക് ചെയ്യുക</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Add New Game Form -->
+                    <div class="lg:col-span-7 glass-card rounded-3xl p-6 sm:p-8 border border-cyan-400/30">
+                        <h3 class="text-xl font-bold text-cyan-300 mb-5 flex items-center gap-2">
+                            <i class="fas fa-plus-circle"></i> <span>പുതിയ ഗെയിം ആഡ് ചെയ്യുക (Add New Game)</span>
+                        </h3>
+
+                        <form onsubmit="addNewCustomGame(event)" class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-300 mb-1.5">ഗെയിമിന്റെ പേര് (Game Title) *</label>
+                                    <input type="text" id="new-game-title" required placeholder="ഉദാ: സൂപ്പർ റേസിംഗ്"
+                                        class="w-full bg-black/40 border border-white/20 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-300 mb-1.5">വിഭാഗം (Category)</label>
+                                    <select id="new-game-category" class="w-full bg-[#130b29] border border-white/20 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400">
+                                        <option value="Custom">ഓണർ സ്പെഷ്യൽ (Custom)</option>
+                                        <option value="Action">ആക്ഷൻ (Action)</option>
+                                        <option value="Arcade">ആർക്കേഡ് (Arcade)</option>
+                                        <option value="Puzzle">പസിൽ (Puzzle)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-300 mb-1.5">ഐക്കൺ ഇമോജി (Emoji Icon)</label>
+                                    <input type="text" id="new-game-emoji" value="🕹️" maxlength="4"
+                                        class="w-full bg-black/40 border border-white/20 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-300 mb-1.5">കാർഡ് കളർ തീം (Card Gradient)</label>
+                                    <select id="new-game-color" class="w-full bg-[#130b29] border border-white/20 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400">
+                                        <option value="from-pink-500 to-rose-600">നിയോൺ പിങ്ക് (Neon Pink)</option>
+                                        <option value="from-cyan-400 to-blue-600">ഇലക്ട്രിക് ബ്ലൂ (Electric Blue)</option>
+                                        <option value="from-amber-400 to-orange-600">സൺസെറ്റ് ഓറഞ്ച് (Sunset Orange)</option>
+                                        <option value="from-emerald-400 to-teal-600">എമറാൾഡ് ഗ്രീൻ (Emerald Green)</option>
+                                        <option value="from-purple-500 to-indigo-600">റോയൽ പർപ്പിൾ (Royal Purple)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-300 mb-1.5">ഗെയിം വിവരണം (Description) *</label>
+                                <textarea id="new-game-desc" rows="2" required placeholder="ഈ ഗെയിം എങ്ങനെ കളിക്കാമെന്ന് ചെറുതായി വിവരിക്കുക..."
+                                    class="w-full bg-black/40 border border-white/20 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-400"></textarea>
+                            </div>
+
+                            <!-- Game Engine Type -->
+                            <div class="bg-white/5 p-4 rounded-2xl border border-white/10 space-y-3">
+                                <label class="block text-xs font-bold text-amber-300">ഗെയിം മോഡ് തിരഞ്ഞെടുക്കുക (Game Type):</label>
+                                <div class="flex flex-wrap gap-4 text-xs">
+                                    <label class="flex items-center gap-2 cursor-pointer">
+                                        <input type="radio" name="game-source-type" value="builtin" checked onchange="toggleGameSourceInput()" class="accent-pink-500">
+                                        <span>ബിൽറ്റ്-ഇൻ മിനി ഗെയിം ടെംപ്ലേറ്റ് (Speed Target Tapper)</span>
+                                    </label>
+                                    <label class="flex items-center gap-2 cursor-pointer">
+                                        <input type="radio" name="game-source-type" value="url" onchange="toggleGameSourceInput()" class="accent-pink-500">
+                                        <span>എക്സ്റ്റേണൽ വെബ് ഗെയിം ലിങ്ക് (Embed URL / Iframe)</span>
+                                    </label>
+                                </div>
+
+                                <div id="url-input-wrapper" class="hidden pt-2">
+                                    <input type="url" id="new-game-url" placeholder="https://example.com/html5-game"
+                                        class="w-full bg-black/40 border border-white/20 rounded-xl px-3.5 py-2.5 text-sm text-cyan-300 focus:outline-none focus:border-cyan-400">
+                                    <p class="text-[11px] text-gray-400 mt-1">* Iframe സപ്പോർട്ട് ചെയ്യുന്ന HTML5 ഗെയിം URL നൽകുക.</p>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="w-full btn-neon-cyan py-3.5 rounded-2xl text-sm sm:text-base flex items-center justify-center gap-2">
+                                <i class="fas fa-plus"></i> <span>ഗെയിം പോർട്ടലിലേക്ക് ചേർക്കുക</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Manage Existing Games & Change PIN -->
+                    <div class="lg:col-span-5 space-y-6">
+                        <!-- Manage Games List -->
+                        <div class="glass-card rounded-3xl p-6 space-y-4">
+                            <h3 class="text-lg font-bold text-pink-400 flex items-center gap-2">
+                                <i class="fas fa-list-ul"></i> <span>നിലവിലുള്ള ഗെയിമുകൾ നിയന്ത്രിക്കുക</span>
+                            </h3>
+                            <div id="owner-games-list" class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+                                <!-- Populated via JS -->
+                            </div>
+                        </div>
+
+                        <!-- Change Owner PIN -->
+                        <div class="glass-card rounded-3xl p-6 space-y-3 border border-amber-400/20">
+                            <h4 class="text-sm font-bold text-amber-300 flex items-center gap-2">
+                                <i class="fas fa-key"></i> <span>ഓണർ PIN മാറ്റുക (Change PIN)</span>
+                            </h4>
+                            <div class="flex gap-2">
+                                <input type="password" id="new-owner-pin" maxlength="8" placeholder="പുതിയ PIN"
+                                    class="flex-grow bg-black/40 border border-white/20 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400">
+                                <button onclick="changeOwnerPin()" class="px-4 py-2 rounded-xl bg-amber-400 text-black font-bold text-xs hover:bg-amber-300 transition">
+                                    മാറ്റുക
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== PLAYABLE GAME MODAL ==================== -->
+    <div id="game-modal" class="fixed inset-0 z-50 hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
+        <div class="glass-card w-full max-w-3xl rounded-3xl overflow-hidden border border-cyan-400/40 flex flex-col max-h-[95vh]">
+            <!-- Modal Header -->
+            <div class="px-5 py-3.5 bg-white/5 border-b border-white/10 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span id="modal-game-emoji" class="text-2xl">🚀</span>
+                    <div>
+                        <h3 id="modal-game-title" class="font-bold text-base sm:text-lg text-white">Game Title</h3>
+                        <p id="modal-game-subtitle" class="text-[11px] text-cyan-300">കളിക്കൂ, XP നേടൂ!</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="px-3 py-1 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 font-arcade text-xs sm:text-sm font-bold">
+                        SCORE: <span id="modal-live-score">0</span>
+                    </div>
+                    <button onclick="closeGameModal()" class="w-9 h-9 rounded-xl bg-red-500/20 hover:bg-red-500 text-red-300 hover:text-white flex items-center justify-center transition">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Body: Canvas or Iframe or HTML Mini-Game -->
+            <div class="relative flex-grow flex flex-col items-center justify-center p-3 sm:p-5 bg-[#070410] overflow-y-auto">
+                
+                <!-- 1. Canvas Container for Arcade Games (Space Shooter, Snake, Flappy, Custom Tapper) -->
+                <div id="canvas-wrapper" class="w-full max-w-[560px] aspect-[4/3] relative rounded-2xl overflow-hidden border border-white/15 shadow-2xl">
+                    <canvas id="game-canvas" class="w-full h-full"></canvas>
+                    
+                    <!-- Start / Game Over Overlay inside Canvas -->
+                    <div id="canvas-overlay" class="absolute inset-0 bg-black/75 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-10">
+                        <div id="overlay-emoji" class="text-5xl mb-3 animate-bounce">🎮</div>
+                        <h4 id="overlay-title" class="text-2xl font-extrabold text-white mb-2">തയ്യാറാണോ?</h4>
+                        <p id="overlay-instructions" class="text-xs sm:text-sm text-gray-300 max-w-md mb-5">നിയന്ത്രണങ്ങൾ ഇവിടെ കാണാം.</p>
+                        <div id="overlay-earned-xp" class="hidden mb-4 px-4 py-2 rounded-xl bg-gradient-to-r from-pink-500/30 to-cyan-500/30 border border-cyan-400 text-cyan-200 font-bold text-sm">
+                            +50 XP നേടി! 🎉
+                        </div>
+                        <button id="overlay-start-btn" onclick="startActiveCanvasGame()" class="btn-neon-pink px-7 py-3 rounded-2xl font-bold text-white text-sm sm:text-base flex items-center gap-2">
+                            <i class="fas fa-play"></i> <span>കളി തുടങ്ങുക (Start)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. DOM Mini-Game Container (For Memory Match & Color Reflex) -->
+                <div id="dom-game-wrapper" class="hidden w-full max-w-xl"></div>
+
+                <!-- 3. External URL Iframe Container (For Owner Custom URL Games) -->
+                <div id="iframe-game-wrapper" class="hidden w-full h-[60vh] flex flex-col gap-3">
+                    <iframe id="custom-game-iframe" src="" class="w-full h-full rounded-2xl border border-white/20 bg-white" allowfullscreen></iframe>
+                    <div class="flex justify-between items-center bg-white/5 px-4 py-2 rounded-xl">
+                        <span class="text-xs text-gray-300">കളി പൂർത്തിയാക്കിയ ശേഷം XP ക്ലെയിം ചെയ്യാം:</span>
+                        <button onclick="claimIframeXp()" class="btn-neon-cyan px-4 py-1.5 rounded-xl text-xs">+40 XP നേടുക</button>
+                    </div>
+                </div>
+
+                <!-- Touch Controls for Mobile Players (Snake / Space Shooter) -->
+                <div id="mobile-touch-controls" class="hidden mt-4 flex items-center justify-center gap-3 select-none">
+                    <button onmousedown="triggerGameControl('LEFT')" ontouchstart="triggerGameControl('LEFT')" class="w-14 h-12 rounded-xl bg-white/10 active:bg-cyan-500/40 border border-white/20 text-lg"><i class="fas fa-arrow-left"></i></button>
+                    <button onmousedown="triggerGameControl('UP')" ontouchstart="triggerGameControl('UP')" class="w-14 h-12 rounded-xl bg-white/10 active:bg-cyan-500/40 border border-white/20 text-lg"><i class="fas fa-arrow-up"></i></button>
+                    <button onmousedown="triggerGameControl('DOWN')" ontouchstart="triggerGameControl('DOWN')" class="w-14 h-12 rounded-xl bg-white/10 active:bg-cyan-500/40 border border-white/20 text-lg"><i class="fas fa-arrow-down"></i></button>
+                    <button onmousedown="triggerGameControl('RIGHT')" ontouchstart="triggerGameControl('RIGHT')" class="w-14 h-12 rounded-xl bg-white/10 active:bg-cyan-500/40 border border-white/20 text-lg"><i class="fas fa-arrow-right"></i></button>
+                    <button id="touch-action-btn" onmousedown="triggerGameControl('ACTION')" ontouchstart="triggerGameControl('ACTION')" class="px-4 h-12 rounded-xl bg-pink-600 active:bg-pink-400 font-bold text-xs">FIRE 🔥</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-auto border-t border-white/10 py-5 px-4 text-center text-xs text-gray-400 bg-black/30">
+        <p>✨ <span class="text-cyan-400 font-bold">ARCADE HUB</span> — മലയാളം & ഇംഗ്ലീഷ് ഗെയിമിംഗ് പോർട്ടൽ | Built for Fun & Leveling Up 🎮</p>
+    </footer>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // --- 1. DEFAULT GAMES DATA ---
+        const DEFAULT_GAMES = [
+            {
+                id: 'space-shooter',
+                title: 'ബഹിരാകാശ യുദ്ധം (Space Shooter)',
+                category: 'Action',
+                emoji: '🚀',
+                color: 'from-pink-500 to-purple-700',
+                description: 'ശത്രുക്കളുടെ ബഹിരാകാശ പേടകങ്ങളെ വെടിവെച്ച് തകർക്കൂ! കൂടുതൽ സ്കോർ നേടി XP സ്വന്തമാക്കൂ.',
+                type: 'builtin-space',
+                isDefault: true
+            },
+            {
+                id: 'snake-classic',
+                title: 'പാമ്പും തീറ്റയും (Snake Classic)',
+                category: 'Arcade',
+                emoji: '🐍',
+                color: 'from-emerald-400 to-teal-700',
+                description: 'നിയോൺ പഴങ്ങൾ കഴിച്ച് പാമ്പിനെ വലുതാക്കൂ. ഭിത്തിയിലോ സ്വന്തം ശരീരത്തിലോ ഇടിക്കാതെ നോക്കണേ!',
+                type: 'builtin-snake',
+                isDefault: true
+            },
+            {
+                id: 'flappy-rocket',
+                title: 'റോക്കറ്റ് പറത്തൽ (Flappy Rocket)',
+                category: 'Arcade',
+                emoji: '🛸',
+                color: 'from-amber-400 to-orange-600',
+                description: 'തടസ്സങ്ങളിൽ തട്ടാതെ റോക്കറ്റിനെ മുന്നോട്ട് പറത്തൂ! സ്ക്രീനിൽ ടാപ്പ് ചെയ്ത് ഉയരത്തിൽ പറക്കാം.',
+                type: 'builtin-flappy',
+                isDefault: true
+            },
+            {
+                id: 'color-reflex',
+                title: 'കളർ ക്ലിക്ക് (Color Reflex)',
+                category: 'Puzzle',
+                emoji: '🎨',
+                color: 'from-cyan-400 to-blue-600',
+                description: 'മുകളിൽ കാണുന്ന നിറത്തിന്റെ പേര് വായിച്ച് ശരിയായ കളർ ബോക്സിൽ വേഗത്തിൽ ക്ലിക്ക് ചെയ്യൂ!',
+                type: 'builtin-color',
+                isDefault: true
+            },
+            {
+                id: 'memory-match',
+                title: 'മെമ്മറി ഗെയിം (Memory Match)',
+                category: 'Puzzle',
+                emoji: '🧠',
+                color: 'from-fuchsia-500 to-indigo-600',
+                description: 'ഒരേപോലെയുള്ള ഇമോജി കാർഡുകൾ കണ്ടെത്തി ജോഡിയാക്കൂ. നിങ്ങളുടെ ഓർമ്മശക്തി പരീക്ഷിക്കാം!',
+                type: 'builtin-memory',
+                isDefault: true
+            }
+        ];
+
+        // --- 2. ACHIEVEMENTS / BADGES DATA ---
+        const BADGES_LIST = [
+            { id: 'first_play', title: 'ആദ്യ ചുവട് (First Step)', desc: 'ആദ്യമായി ഒരു ഗെയിം കളിക്കുക', icon: '🎯', condition: (p) => p.gamesPlayed >= 1 },
+            { id: 'xp_100', title: 'ഊർജ്ജസ്വലൻ (XP Hunter)', desc: '100 XP സ്വന്തമാക്കുക', icon: '⚡', condition: (p) => p.xp >= 100 },
+            { id: 'level_3', title: 'റൈസിംഗ് സ്റ്റാർ (Level 3)', desc: 'പ്രൊഫൈൽ ലെവൽ 3-ൽ എത്തുക', icon: '🌟', condition: (p) => getLevelFromXp(p.xp).level >= 3 },
+            { id: 'gamer_5', title: 'ഗെയിമിംഗ് പ്രേമി (5 Games)', desc: '5 തവണ ഗെയിമുകൾ കളിക്കുക', icon: '🎮', condition: (p) => p.gamesPlayed >= 5 },
+            { id: 'high_scorer', title: 'ചാമ്പ്യൻ സ്കോറർ (High Score)', desc: 'ഏതെങ്കിലും ഗെയിമിൽ 100+ സ്കോർ നേടുക', icon: '🏆', condition: (p) => p.highScore >= 100 },
+            { id: 'level_5', title: 'ആർക്കേഡ് മാസ്റ്റർ (Level 5)', desc: 'ലെവൽ 5 കീഴടക്കുക', icon: '👑', condition: (p) => getLevelFromXp(p.xp).level >= 5 }
+        ];
+
+        // --- 3. STATE & LOCALSTORAGE ---
+        let state = {
+            games: [],
+            profile: {
+                username: 'Player1',
+                avatar: '👾',
+                xp: 0,
+                gamesPlayed: 0,
+                highScore: 0
+            },
+            ownerPin: '1234',
+            isOwnerLoggedIn: false,
+            currentCategory: 'all'
+        };
+
+        function loadState() {
+            try {
+                const savedGames = localStorage.getItem('arcadeHub_games');
+                const savedProfile = localStorage.getItem('arcadeHub_profile');
+                const savedPin = localStorage.getItem('arcadeHub_ownerPin');
+
+                state.games = savedGames ? JSON.parse(savedGames) : [...DEFAULT_GAMES];
+                if (savedProfile) state.profile = { ...state.profile, ...JSON.parse(savedProfile) };
+                if (savedPin) state.ownerPin = savedPin;
+            } catch (e) {
+                console.error('Storage load error:', e);
+                state.games = [...DEFAULT_GAMES];
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('arcadeHub_games', JSON.stringify(state.games));
+                localStorage.setItem('arcadeHub_profile', JSON.stringify(state.profile));
+                localStorage.setItem('arcadeHub_ownerPin', state.ownerPin);
+            } catch (e) {
+                console.error('Storage save error:', e);
+            }
+        }
+
+        // --- 4. LEVEL & XP CALCULATION ---
+        function getLevelFromXp(totalXp) {
+            // Each level requires 100 * level XP (L1->L2: 100, L2->L3: 200, etc.)
+            let level = 1;
+            let xpForNext = 100;
+            let remainingXp = totalXp;
+
+            while (remainingXp >= xpForNext) {
+                remainingXp -= xpForNext;
+                level++;
+                xpForNext = level * 100;
+            }
+
+            let rank = 'തുടക്കക്കാരൻ (Rookie)';
+            if (level >= 10) rank = 'ലെജൻഡ് ഗെയിമർ (Legend)';
+            else if (level >= 6) rank = 'പ്രോ മാസ്റ്റർ (Pro Master)';
+            else if (level >= 3) rank = 'ആർക്കേഡ് ഹീറോ (Arcade Hero)';
+
+            return {
+                level,
+                currentLevelXp: remainingXp,
+                xpForNext,
+                percent: Math.min(100, Math.round((remainingXp / xpForNext) * 100)),
+                rank
+            };
+        }
+
+        function awardXp(pointsEarned, gameScore = 0) {
+            const oldLevel = getLevelFromXp(state.profile.xp).level;
+            const xpGain = Math.max(15, Math.round(pointsEarned)); // Minimum 15 XP per play
+
+            state.profile.xp += xpGain;
+            state.profile.gamesPlayed += 1;
+            if (gameScore > state.profile.highScore) {
+                state.profile.highScore = gameScore;
+            }
+
+            const newLevelInfo = getLevelFromXp(state.profile.xp);
+            saveState();
+            updateAllUI();
+
+            showToast(`🎉 +${xpGain} XP ലഭിച്ചു! (ആകെ XP: ${state.profile.xp})`, 'cyan');
+
+            if (newLevelInfo.level > oldLevel) {
+                triggerLevelUpCelebration(newLevelInfo.level);
+            }
+            return xpGain;
+        }
+
+        function triggerLevelUpCelebration(newLevel) {
+            showToast(`🚀 അഭിനന്ദനങ്ങൾ! നിങ്ങൾ ലെവൽ ${newLevel}-ലേക്ക് ഉയർന്നു!`, 'pink');
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 90,
+                    spread: 70,
+                    origin: { y: 0.6 }
+                });
+            }
+        }
+
+        // --- 5. TOAST NOTIFICATIONS (No alert()) ---
+        function showToast(message, theme = 'cyan') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const borderClass = theme === 'pink' ? 'border-pink-500 bg-[#1f0b24]' : 
+                                theme === 'amber' ? 'border-amber-400 bg-[#241b0b]' : 
+                                'border-cyan-400 bg-[#0b1f29]';
+
+            toast.className = `pointer-events-auto border-l-4 ${borderClass} text-white px-4 py-3 rounded-2xl shadow-2xl text-xs sm:text-sm font-semibold flex items-center justify-between gap-3 transform transition-all duration-300 translate-x-full opacity-0`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-x-full', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-x-full', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // --- 6. NAVIGATION & UI RENDERING ---
+        function switchTab(tabName) {
+            ['home', 'games', 'profile', 'owner'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.add('hidden');
+                document.getElementById(`nav-${t}`).classList.remove('active');
+            });
+
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            document.getElementById(`nav-${tabName}`).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function updateAllUI() {
+            const p = state.profile;
+            const lvl = getLevelFromXp(p.xp);
+
+            // Header Mini Profile
+            document.getElementById('header-avatar').textContent = p.avatar;
+            document.getElementById('header-username').textContent = p.username;
+            document.getElementById('header-level').textContent = lvl.level;
+            document.getElementById('header-xp-bar').style.width = `${lvl.percent}%`;
+
+            // Hero Card
+            document.getElementById('hero-avatar').textContent = p.avatar;
+            document.getElementById('hero-username').textContent = p.username;
+            document.getElementById('hero-level').textContent = lvl.level;
+            document.getElementById('hero-rank').textContent = lvl.rank;
+            document.getElementById('hero-xp-text').textContent = `${lvl.currentLevelXp} / ${lvl.xpForNext} XP`;
+            document.getElementById('hero-xp-bar').style.width = `${lvl.percent}%`;
+            document.getElementById('hero-total-games').textContent = state.games.length;
+            document.getElementById('hero-played-count').textContent = p.gamesPlayed;
+
+            // Profile Tab
+            document.getElementById('profile-avatar-display').textContent = p.avatar;
+            document.getElementById('profile-level-badge').textContent = lvl.level;
+            document.getElementById('profile-username-input').value = p.username;
+            document.getElementById('profile-rank-title').textContent = lvl.rank;
+            document.getElementById('profile-curr-lvl').textContent = lvl.level;
+            document.getElementById('profile-xp-curr').textContent = lvl.currentLevelXp;
+            document.getElementById('profile-xp-next').textContent = lvl.xpForNext;
+            document.getElementById('profile-xp-bar').style.width = `${lvl.percent}%`;
+            document.getElementById('profile-xp-remaining').textContent = lvl.xpForNext - lvl.currentLevelXp;
+
+            document.getElementById('stat-total-xp').textContent = p.xp;
+            document.getElementById('stat-games-played').textContent = p.gamesPlayed;
+            document.getElementById('stat-high-score').textContent = p.highScore;
+
+            renderBadges();
+            renderGamesGrids();
+            renderOwnerGamesList();
+        }
+
+        function renderBadges() {
+            const grid = document.getElementById('badges-grid');
+            let unlockedCount = 0;
+
+            grid.innerHTML = BADGES_LIST.map(b => {
+                const isUnlocked = b.condition(state.profile);
+                if (isUnlocked) unlockedCount++;
+                return `
+                    <div class="flex items-center gap-3.5 p-3.5 rounded-2xl border ${isUnlocked ? 'bg-gradient-to-r from-amber-500/15 to-pink-500/15 border-amber-400/50' : 'bg-black/30 border-white/10 opacity-50 grayscale'}">
+                        <div class="w-12 h-12 rounded-xl bg-white/10 flex items-center justify-center text-2xl shrink-0">
+                            ${b.icon}
+                        </div>
+                        <div>
+                            <h4 class="text-xs sm:text-sm font-bold ${isUnlocked ? 'text-amber-300' : 'text-gray-400'}">${b.title}</h4>
+                            <p class="text-[11px] text-gray-300">${b.desc}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('badge-count').textContent = `${unlockedCount} / ${BADGES_LIST.length} Unlocked`;
+        }
+
+        function createGameCardHTML(game) {
+            return `
+                <div class="glass-card game-card rounded-3xl overflow-hidden flex flex-col justify-between group">
+                    <div>
+                        <div class="h-36 bg-gradient-to-br ${game.color} p-5 flex items-center justify-between relative overflow-hidden">
+                            <div class="absolute -right-6 -bottom-6 text-8xl opacity-20 group-hover:scale-125 transition-transform duration-300 pointer-events-none">
+                                ${game.emoji}
+                            </div>
+                            <div class="w-16 h-16 rounded-2xl bg-black/25 backdrop-blur-md flex items-center justify-center text-4xl shadow-lg border border-white/20">
+                                ${game.emoji}
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-black/40 backdrop-blur-md text-white text-xs font-bold border border-white/20">
+                                ${game.category}
+                            </span>
+                        </div>
+                        <div class="p-5">
+                            <h3 class="text-lg font-bold text-white group-hover:text-cyan-300 transition-colors">${game.title}</h3>
+                            <p class="text-xs text-gray-300 mt-2 line-clamp-2 leading-relaxed">${game.description}</p>
+                        </div>
+                    </div>
+                    <div class="px-5 pb-5 pt-2 flex items-center justify-between gap-3">
+                        <span class="text-[11px] font-bold text-amber-300"><i class="fas fa-bolt"></i> +XP Reward</span>
+                        <button onclick="openGameModal('${game.id}')" class="btn-neon-pink px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white flex items-center gap-2">
+                            <i class="fas fa-play"></i> <span>കളിക്കാം</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderGamesGrids() {
+            // Home Featured (First 3 games)
+            const homeGrid = document.getElementById('home-featured-grid');
+            homeGrid.innerHTML = state.games.slice(0, 3).map(createGameCardHTML).join('');
+
+            // All Games (Filtered)
+            const allGrid = document.getElementById('all-games-grid');
+            const filtered = state.currentCategory === 'all' 
+                ? state.games 
+                : state.games.filter(g => g.category === state.currentCategory);
+
+            if (filtered.length === 0) {
+                allGrid.innerHTML = `<div class="col-span-full text-center py-12 text-gray-400">ഈ വിഭാഗത്തിൽ ഗെയിമുകൾ ഒന്നും നിലവിലില്ല.</div>`;
+            } else {
+                allGrid.innerHTML = filtered.map(createGameCardHTML).join('');
+            }
+        }
+
+        function filterGames(category) {
+            state.currentCategory = category;
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.classList.remove('bg-pink-600', 'text-white');
+                btn.classList.add('bg-white/10', 'text-gray-200');
+            });
+            event.target.classList.remove('bg-white/10', 'text-gray-200');
+            event.target.classList.add('bg-pink-600', 'text-white');
+            renderGamesGrids();
+        }
+
+        // --- 7. PROFILE ACTIONS ---
+        function saveUsername() {
+            const val = document.getElementById('profile-username-input').value.trim();
+            if (!val) {
+                showToast('ദയവായി ഒരു പേര് നൽകുക!', 'amber');
+                return;
+            }
+            state.profile.username = val;
+            saveState();
+            updateAllUI();
+            showToast('✅ പ്രൊഫൈൽ പേര് അപ്ഡേറ്റ് ചെയ്തു!', 'cyan');
+        }
+
+        function selectAvatar(emoji) {
+            state.profile.avatar = emoji;
+            saveState();
+            updateAllUI();
+            showToast(`✨ പുതിയ അവതാർ ${emoji} തിരഞ്ഞെടുത്തു!`, 'pink');
+        }
+
+        // --- 8. OWNER ADMIN PANEL ACTIONS ---
+        function verifyOwnerPin(e) {
+            e.preventDefault();
+            const entered = document.getElementById('owner-pin-input').value.trim();
+            if (entered === state.ownerPin) {
+                state.isOwnerLoggedIn = true;
+                document.getElementById('owner-login-gate').classList.add('hidden');
+                document.getElementById('owner-dashboard').classList.remove('hidden');
+                document.getElementById('owner-lock-icon').className = 'fas fa-unlock text-green-400';
+                document.getElementById('owner-pin-input').value = '';
+                showToast('👑 ഓണർ മോഡ് ആക്റ്റീവ് ആയി! സ്വാഗതം ബോസ്.', 'amber');
+            } else {
+                showToast('❌ തെറ്റായ PIN! വീണ്ടും ശ്രമിക്കുക (Default: 1234)', 'pink');
+            }
+        }
+
+        function logoutOwner() {
+            state.isOwnerLoggedIn = false;
+            document.getElementById('owner-dashboard').classList.add('hidden');
+            document.getElementById('owner-login-gate').classList.remove('hidden');
+            document.getElementById('owner-lock-icon').className = 'fas fa-lock';
+            showToast('🔒 ഓണർ പാനൽ ലോക്ക് ചെയ്തു.', 'cyan');
+        }
+
+        function toggleGameSourceInput() {
+            const type = document.querySelector('input[name="game-source-type"]:checked').value;
+            const urlWrap = document.getElementById('url-input-wrapper');
+            if (type === 'url') {
+                urlWrap.classList.remove('hidden');
+            } else {
+                urlWrap.classList.add('hidden');
+            }
+        }
+
+        function addNewCustomGame(e) {
+            e.preventDefault();
+            if (!state.isOwnerLoggedIn) return;
+
+            const title = document.getElementById('new-game-title').value.trim();
+            const category = document.getElementById('new-game-category').value;
+            const emoji = document.getElementById('new-game-emoji').value.trim() || '🕹️';
+            const color = document.getElementById('new-game-color').value;
+            const description = document.getElementById('new-game-desc').value.trim();
+            const sourceType = document.querySelector('input[name="game-source-type"]:checked').value;
+            const url = document.getElementById('new-game-url').value.trim();
+
+            if (sourceType === 'url' && !url) {
+                showToast('ദയവായി ഗെയിമിന്റെ URL ലിങ്ക് നൽകുക!', 'amber');
+                return;
+            }
+
+            const newGame = {
+                id: 'custom-' + Date.now(),
+                title,
+                category,
+                emoji,
+                color,
+                description,
+                type: sourceType === 'url' ? 'external-url' : 'builtin-tapper',
+                url: sourceType === 'url' ? url : '',
+                isDefault: false
+            };
+
+            state.games.unshift(newGame); // Add to top
+            saveState();
+            updateAllUI();
+
+            // Reset Form
+            e.target.reset();
+            toggleGameSourceInput();
+            showToast(`🎉 "${title}" വിജയകരമായി ഗെയിം ലിസ്റ്റിലേക്ക് ചേർത്തു!`, 'cyan');
+        }
+
+        function deleteGame(gameId) {
+            if (!state.isOwnerLoggedIn) return;
+            state.games = state.games.filter(g => g.id !== gameId);
+            saveState();
+            updateAllUI();
+            showToast('🗑️ ഗെയിം നീക്കം ചെയ്തു.', 'amber');
+        }
+
+        function renderOwnerGamesList() {
+            const list = document.getElementById('owner-games-list');
+            list.innerHTML = state.games.map(g => `
+                <div class="flex items-center justify-between bg-black/30 p-3 rounded-xl border border-white/10">
+                    <div class="flex items-center gap-2.5 overflow-hidden">
+                        <span class="text-xl">${g.emoji}</span>
+                        <div class="truncate">
+                            <p class="text-xs font-bold text-white truncate">${g.title}</p>
+                            <p class="text-[10px] text-gray-400">${g.category} • ${g.isDefault ? 'Built-in' : 'Owner Added'}</p>
+                        </div>
+                    </div>
+                    <button onclick="deleteGame('${g.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-500 text-red-300 hover:text-white text-xs transition shrink-0" title="Delete Game">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function changeOwnerPin() {
+            if (!state.isOwnerLoggedIn) return;
+            const newPin = document.getElementById('new-owner-pin').value.trim();
+            if (newPin.length < 4) {
+                showToast('PIN കുറഞ്ഞത് 4 അക്കങ്ങൾ ഉണ്ടായിരിക്കണം!', 'amber');
+                return;
+            }
+            state.ownerPin = newPin;
+            saveState();
+            document.getElementById('new-owner-pin').value = '';
+            showToast('🔑 പുതിയ ഓണർ PIN സേവ് ചെയ്തു!', 'cyan');
+        }
+
+        // --- 9. MINI-GAMES ENGINE ---
+        let activeGame = null;
+        let gameLoopId = null;
+        let currentScore = 0;
+
+        function openGameModal(gameId) {
+            const game = state.games.find(g => g.id === gameId);
+            if (!game) return;
+
+            activeGame = game;
+            currentScore = 0;
+            document.getElementById('modal-live-score').textContent = '0';
+            document.getElementById('modal-game-emoji').textContent = game.emoji;
+            document.getElementById('modal-game-title').textContent = game.title;
+            document.getElementById('game-modal').classList.remove('hidden');
+
+            // Hide all wrappers initially
+            const canvasWrap = document.getElementById('canvas-wrapper');
+            const domWrap = document.getElementById('dom-game-wrapper');
+            const iframeWrap = document.getElementById('iframe-game-wrapper');
+            const touchCtrl = document.getElementById('mobile-touch-controls');
+
+            canvasWrap.classList.add('hidden');
+            domWrap.classList.add('hidden');
+            iframeWrap.classList.add('hidden');
+            touchCtrl.classList.add('hidden');
+
+            if (game.type === 'external-url') {
+                iframeWrap.classList.remove('hidden');
+                document.getElementById('custom-game-iframe').src = game.url;
+            } else if (game.type === 'builtin-color') {
+                domWrap.classList.remove('hidden');
+                initColorReflexGame();
+            } else if (game.type === 'builtin-memory') {
+                domWrap.classList.remove('hidden');
+                initMemoryMatchGame();
+            } else {
+                // Canvas Games: Space Shooter, Snake, Flappy, Custom Tapper
+                canvasWrap.classList.remove('hidden');
+                setupCanvasOverlay(game);
+            }
+        }
+
+        function closeGameModal() {
+            stopActiveCanvasGame();
+            document.getElementById('custom-game-iframe').src = '';
+            document.getElementById('game-modal').classList.add('hidden');
+            activeGame = null;
+        }
+
+        function claimIframeXp() {
+            awardXp(40, 40);
+            closeGameModal();
+        }
+
+        function setupCanvasOverlay(game, isGameOver = false, earnedXp = 0) {
+            const overlay = document.getElementById('canvas-overlay');
+            const title = document.getElementById('overlay-title');
+            const instr = document.getElementById('overlay-instructions');
+            const xpBadge = document.getElementById('overlay-earned-xp');
+            const btn = document.getElementById('overlay-start-btn');
+
+            overlay.classList.remove('hidden');
+            document.getElementById('overlay-emoji').textContent = game.emoji;
+
+            if (isGameOver) {
+                title.textContent = `ഗെയിം കഴിഞ്ഞു! സ്കോർ: ${currentScore}`;
+                instr.textContent = 'വീണ്ടും കളിച്ച് കൂടുതൽ XP നേടൂ!';
+                xpBadge.textContent = `🎉 +${earnedXp} XP നേടി!`;
+                xpBadge.classList.remove('hidden');
+                btn.innerHTML = `<i class="fas fa-redo"></i> <span>വീണ്ടും കളിക്കുക</span>`;
+            } else {
+                title.textContent = game.title;
+                xpBadge.classList.add('hidden');
+                btn.innerHTML = `<i class="fas fa-play"></i> <span>കളി തുടങ്ങുക</span>`;
+
+                if (game.type === 'builtin-space') {
+                    instr.textContent = 'ഇടത്/വലത് ആരോ കീകൾ (അല്ലെങ്കിൽ സ്ക്രീനിൽ തൊട്ട്) നീങ്ങുക, ശത്രുക്കളെ വെടിവെക്കുക!';
+                } else if (game.type === 'builtin-snake') {
+                    instr.textContent = 'ആരോ കീകൾ അല്ലെങ്കിൽ താഴെയുള്ള ബട്ടണുകൾ ഉപയോഗിച്ച് പാമ്പിനെ നിയന്ത്രിക്കുക.';
+                } else if (game.type === 'builtin-flappy') {
+                    instr.textContent = 'റോക്കറ്റ് ഉയർത്താൻ സ്ക്രീനിൽ ക്ലിക്ക്/ടാപ്പ് ചെയ്യുക അല്ലെങ്കിൽ Space അമർത്തുക.';
+                } else {
+                    instr.textContent = '30 സെക്കൻഡിനുള്ളിൽ സ്ക്രീനിൽ തെളിയുന്ന നിയോൺ ടാർഗെറ്റുകളിൽ വേഗത്തിൽ ക്ലിക്ക് ചെയ്യുക!';
+                }
+            }
+        }
+
+        function stopActiveCanvasGame() {
+            if (gameLoopId) {
+                cancelAnimationFrame(gameLoopId);
+                clearInterval(gameLoopId);
+                gameLoopId = null;
+            }
+        }
+
+        // Canvas Game Engine State
+        let canvasState = {};
+
+        function startActiveCanvasGame() {
+            stopActiveCanvasGame();
+            document.getElementById('canvas-overlay').classList.add('hidden');
+            currentScore = 0;
+            document.getElementById('modal-live-score').textContent = '0';
+
+            const canvas = document.getElementById('game-canvas');
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width || 560;
+            canvas.height = rect.height || 420;
+            const ctx = canvas.getContext('2d');
+
+            const touchCtrl = document.getElementById('mobile-touch-controls');
+            const actionBtn = document.getElementById('touch-action-btn');
+
+            if (activeGame.type === 'builtin-space') {
+                touchCtrl.classList.remove('hidden');
+                actionBtn.classList.remove('hidden');
+                startSpaceShooter(canvas, ctx);
+            } else if (activeGame.type === 'builtin-snake') {
+                touchCtrl.classList.remove('hidden');
+                actionBtn.classList.add('hidden');
+                startSnakeGame(canvas, ctx);
+            } else if (activeGame.type === 'builtin-flappy') {
+                touchCtrl.classList.add('hidden');
+                startFlappyRocket(canvas, ctx);
+            } else {
+                touchCtrl.classList.add('hidden');
+                startTargetTapper(canvas, ctx);
+            }
+        }
+
+        function endCanvasGame() {
+            stopActiveCanvasGame();
+            const xpEarned = awardXp(Math.max(20, currentScore), currentScore);
+            setupCanvasOverlay(activeGame, true, xpEarned);
+        }
+
+        // --- GAME A: SPACE SHOOTER ---
+        function startSpaceShooter(canvas, ctx) {
+            canvasState = {
+                type: 'space',
+                shipX: canvas.width / 2,
+                bullets: [],
+                enemies: [],
+                frame: 0
+            };
+
+            canvas.onpointermove = (e) => {
+                const r = canvas.getBoundingClientRect();
+                canvasState.shipX = e.clientX - r.left;
+            };
+            canvas.onpointerdown = () => {
+                canvasState.bullets.push({ x: canvasState.shipX, y: canvas.height - 45 });
+            };
+
+            function loop() {
+                ctx.fillStyle = '#090514';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                canvasState.frame++;
+                if (canvasState.frame % 25 === 0) {
+                    canvasState.bullets.push({ x: canvasState.shipX, y: canvas.height - 45 });
+                }
+                if (canvasState.frame % 45 === 0) {
+                    canvasState.enemies.push({
+                        x: Math.random() * (canvas.width - 40) + 20,
+                        y: -20,
+                        speed: 2 + Math.random() * 2
+                    });
+                }
+
+                // Draw Ship
+                ctx.font = '32px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('🚀', canvasState.shipX, canvas.height - 20);
+
+                // Bullets
+                ctx.fillStyle = '#00f0ff';
+                canvasState.bullets.forEach((b, i) => {
+                    b.y -= 7;
+                    ctx.fillRect(b.x - 2, b.y, 4, 12);
+                    if (b.y < 0) canvasState.bullets.splice(i, 1);
+                });
+
+                // Enemies
+                canvasState.enemies.forEach((en, ei) => {
+                    en.y += en.speed;
+                    ctx.fillText('👾', en.x, en.y);
+
+                    // Collision with bullet
+                    canvasState.bullets.forEach((b, bi) => {
+                        if (Math.hypot(b.x - en.x, b.y - en.y) < 24) {
+                            canvasState.enemies.splice(ei, 1);
+                            canvasState.bullets.splice(bi, 1);
+                            currentScore += 15;
+                            document.getElementById('modal-live-score').textContent = currentScore;
+                        }
+                    });
+
+                    if (en.y > canvas.height) {
+                        endCanvasGame();
+                        return;
+                    }
+                });
+
+                if (gameLoopId !== null) gameLoopId = requestAnimationFrame(loop);
+            }
+            gameLoopId = requestAnimationFrame(loop);
+        }
+
+        // --- GAME B: SNAKE CLASSIC ---
+        function startSnakeGame(canvas, ctx) {
+            const box = 20;
+            const cols = Math.floor(canvas.width / box);
+            const rows = Math.floor(canvas.height / box);
+
+            canvasState = {
+                type: 'snake',
+                snake: [{ x: Math.floor(cols / 2) * box, y: Math.floor(rows / 2) * box }],
+                dir: 'RIGHT',
+                food: {
+                    x: Math.floor(Math.random() * cols) * box,
+                    y: Math.floor(Math.random() * rows) * box
+                }
+            };
+
+            gameLoopId = setInterval(() => {
+                ctx.fillStyle = '#090514';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // Draw Food
+                ctx.fillStyle = '#ff007f';
+                ctx.beginPath();
+                ctx.arc(canvasState.food.x + box / 2, canvasState.food.y + box / 2, box / 2.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                let headX = canvasState.snake[0].x;
+                let headY = canvasState.snake[0].y;
+
+                if (canvasState.dir === 'LEFT') headX -= box;
+                if (canvasState.dir === 'UP') headY -= box;
+                if (canvasState.dir === 'RIGHT') headX += box;
+                if (canvasState.dir === 'DOWN') headY += box;
+
+                // Wall or Self Collision
+                if (
+                    headX < 0 || headY < 0 ||
+                    headX >= cols * box || headY >= rows * box ||
+                    canvasState.snake.some(seg => seg.x === headX && seg.y === headY)
+                ) {
+                    endCanvasGame();
+                    return;
+                }
+
+                const newHead = { x: headX, y: headY };
+
+                if (headX === canvasState.food.x && headY === canvasState.food.y) {
+                    currentScore += 20;
+                    document.getElementById('modal-live-score').textContent = currentScore;
+                    canvasState.food = {
+                        x: Math.floor(Math.random() * cols) * box,
+                        y: Math.floor(Math.random() * rows) * box
+                    };
+                } else {
+                    canvasState.snake.pop();
+                }
+
+                canvasState.snake.unshift(newHead);
+
+                canvasState.snake.forEach((seg, idx) => {
+                    ctx.fillStyle = idx === 0 ? '#00f0ff' : '#3a86ff';
+                    ctx.fillRect(seg.x + 1, seg.y + 1, box - 2, box - 2);
+                });
+            }, 130);
+        }
+
+        // --- GAME C: FLAPPY ROCKET ---
+        function startFlappyRocket(canvas, ctx) {
+            canvasState = {
+                type: 'flappy',
+                y: canvas.height / 2,
+                vel: 0,
+                pipes: [],
+                frame: 0
+            };
+
+            const flap = () => { canvasState.vel = -6.5; };
+            canvas.onpointerdown = flap;
+
+            function loop() {
+                ctx.fillStyle = '#090514';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                canvasState.frame++;
+                canvasState.vel += 0.35;
+                canvasState.y += canvasState.vel;
+
+                if (canvasState.frame % 95 === 0) {
+                    const gap = 125;
+                    const topH = Math.random() * (canvas.height - gap - 80) + 40;
+                    canvasState.pipes.push({ x: canvas.width, topH, gap, passed: false });
+                }
+
+                // Draw Rocket
+                ctx.font = '28px Arial';
+                ctx.fillText('🛸', 60, canvasState.y);
+
+                // Pipes
+                ctx.fillStyle = '#ffbe0b';
+                canvasState.pipes.forEach(p => {
+                    p.x -= 3;
+                    ctx.fillRect(p.x, 0, 42, p.topH);
+                    ctx.fillRect(p.x, p.topH + p.gap, 42, canvas.height - (p.topH + p.gap));
+
+                    if (!p.passed && p.x < 60) {
+                        p.passed = true;
+                        currentScore += 25;
+                        document.getElementById('modal-live-score').textContent = currentScore;
+                    }
+
+                    // Collision
+                    if (60 + 18 > p.x && 60 - 10 < p.x + 42) {
+                        if (canvasState.y - 18 < p.topH || canvasState.y + 8 > p.topH + p.gap) {
+                            endCanvasGame();
+                            return;
+                        }
+                    }
+                });
+
+                if (canvasState.y > canvas.height || canvasState.y < 0) {
+                    endCanvasGame();
+                    return;
+                }
+
+                if (gameLoopId !== null) gameLoopId = requestAnimationFrame(loop);
+            }
+            gameLoopId = requestAnimationFrame(loop);
+        }
+
+        // --- GAME D: CUSTOM OWNER TEMPLATE (SPEED TARGET TAPPER) ---
+        function startTargetTapper(canvas, ctx) {
+            let timeLeft = 20;
+            let target = { x: canvas.width / 2, y: canvas.height / 2, r: 28 };
+
+            const moveTarget = () => {
+                target.x = Math.random() * (canvas.width - 80) + 40;
+                target.y = Math.random() * (canvas.height - 80) + 40;
+            };
+
+            canvas.onpointerdown = (e) => {
+                const r = canvas.getBoundingClientRect();
+                const cx = e.clientX - r.left;
+                const cy = e.clientY - r.top;
+                if (Math.hypot(cx - target.x, cy - target.y) <= target.r + 12) {
+                    currentScore += 15;
+                    document.getElementById('modal-live-score').textContent = currentScore;
+                    moveTarget();
+                }
+            };
+
+            gameLoopId = setInterval(() => {
+                timeLeft -= 0.1;
+                if (timeLeft <= 0) {
+                    endCanvasGame();
+                    return;
+                }
+
+                ctx.fillStyle = '#090514';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // Timer Bar
+                ctx.fillStyle = '#00f0ff';
+                ctx.fillRect(0, 0, (timeLeft / 20) * canvas.width, 6);
+
+                // Target Circle
+                ctx.fillStyle = '#ff007f';
+                ctx.beginPath();
+                ctx.arc(target.x, target.y, target.r, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.font = '26px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(activeGame.emoji || '🎯', target.x, target.y);
+            }, 100);
+        }
+
+        // Keyboard & Mobile Touch Controls
+        function triggerGameControl(dir) {
+            if (!canvasState) return;
+            if (canvasState.type === 'snake') {
+                if (dir === 'LEFT' && canvasState.dir !== 'RIGHT') canvasState.dir = 'LEFT';
+                if (dir === 'UP' && canvasState.dir !== 'DOWN') canvasState.dir = 'UP';
+                if (dir === 'RIGHT' && canvasState.dir !== 'LEFT') canvasState.dir = 'RIGHT';
+                if (dir === 'DOWN' && canvasState.dir !== 'UP') canvasState.dir = 'DOWN';
+            } else if (canvasState.type === 'space') {
+                const canvas = document.getElementById('game-canvas');
+                if (dir === 'LEFT') canvasState.shipX = Math.max(25, canvasState.shipX - 30);
+                if (dir === 'RIGHT') canvasState.shipX = Math.min(canvas.width - 25, canvasState.shipX + 30);
+                if (dir === 'ACTION') canvasState.bullets.push({ x: canvasState.shipX, y: canvas.height - 45 });
+            }
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (!activeGame) return;
+            if (e.key === 'ArrowLeft') triggerGameControl('LEFT');
+            if (e.key === 'ArrowRight') triggerGameControl('RIGHT');
+            if (e.key === 'ArrowUp') triggerGameControl('UP');
+            if (e.key === 'ArrowDown') triggerGameControl('DOWN');
+            if (e.key === ' ') {
+                if (canvasState.type === 'space') triggerGameControl('ACTION');
+                if (canvasState.type === 'flappy') canvasState.vel = -6.5;
+            }
+        });
+
+        // --- GAME E: COLOR REFLEX (DOM GAME) ---
+        function initColorReflexGame() {
+            const colors = [
+                { name: 'ചുവപ്പ് (RED)', hex: '#ef4444' },
+                { name: 'നീല (BLUE)', hex: '#3b82f6' },
+                { name: 'പച്ച (GREEN)', hex: '#10b981' },
+                { name: 'മഞ്ഞ (YELLOW)', hex: '#f59e0b' }
+            ];
+            let rounds = 0;
+
+            function nextRound() {
+                if (rounds >= 8) {
+                    const xp = awardXp(currentScore, currentScore);
+                    document.getElementById('dom-game-wrapper').innerHTML = `
+                        <div class="text-center py-8 space-y-4">
+                            <div class="text-5xl">🎨</div>
+                            <h4 class="text-2xl font-bold text-white">കളി പൂർത്തിയായി! സ്കോർ: ${currentScore}</h4>
+                            <p class="text-cyan-300 font-bold">+${xp} XP ലഭിച്ചു!</p>
+                            <button onclick="openGameModal('color-reflex')" class="btn-neon-pink px-6 py-2.5 rounded-xl font-bold text-sm">വീണ്ടും കളിക്കാം</button>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const target = colors[Math.floor(Math.random() * colors.length)];
+                const textTint = colors[Math.floor(Math.random() * colors.length)];
+
+                const wrap = document.getElementById('dom-game-wrapper');
+                wrap.innerHTML = `
+                    <div class="text-center space-y-6 p-4">
+                        <p class="text-xs text-gray-400">റൗണ്ട് ${rounds + 1} / 8 — എഴുതിയിരിക്കുന്ന നിറത്തിന്റെ ബോക്സിൽ ക്ലിക്ക് ചെയ്യുക!</p>
+                        <div class="text-3xl sm:text-4xl font-black tracking-wide py-4 px-6 rounded-2xl bg-white/5 border border-white/10" style="color: ${textTint.hex}">
+                            ${target.name}
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            ${colors.map(c => `
+                                <button onclick="checkColorChoice('${c.name}', '${target.name}')" class="h-20 rounded-2xl shadow-lg transform active:scale-95 transition border-2 border-white/20" style="background-color: ${c.hex}"></button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            window.checkColorChoice = (chosen, correct) => {
+                if (chosen === correct) {
+                    currentScore += 20;
+                    document.getElementById('modal-live-score').textContent = currentScore;
+                }
+                rounds++;
+                nextRound();
+            };
+
+            nextRound();
+        }
+
+        // --- GAME F: MEMORY MATCH (DOM GAME) ---
+        function initMemoryMatchGame() {
+            const icons = ['🚀', '👾', '🎮', '💎', '🔥', '👑'];
+            let deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
+            let flipped = [];
+            let matched = 0;
+
+            const wrap = document.getElementById('dom-game-wrapper');
+            wrap.innerHTML = `
+                <div class="p-2 text-center space-y-4">
+                    <p class="text-xs text-cyan-300">ഒരേപോലെയുള്ള ജോഡികൾ കണ്ടെത്തൂ!</p>
+                    <div class="grid grid-cols-4 gap-3 max-w-sm mx-auto">
+                        ${deck.map((icon, idx) => `
+                            <button id="mem-card-${idx}" onclick="flipMemCard(${idx}, '${icon}')" class="h-16 sm:h-20 rounded-2xl bg-gradient-to-br from-purple-600 to-pink-600 text-2xl sm:text-3xl font-bold flex items-center justify-center shadow-lg border border-white/20 transition transform hover:scale-105">
+                                ❓
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            window.flipMemCard = (idx, icon) => {
+                const btn = document.getElementById(`mem-card-${idx}`);
+                if (flipped.length >= 2 || btn.dataset.flipped === 'true') return;
+
+                btn.textContent = icon;
+                btn.classList.remove('from-purple-600', 'to-pink-600');
+                btn.classList.add('bg-white/20');
+                btn.dataset.flipped = 'true';
+                flipped.push({ idx, icon });
+
+                if (flipped.length === 2) {
+                    const [a, b] = flipped;
+                    if (a.icon === b.icon) {
+                        matched += 2;
+                        currentScore += 25;
+                        document.getElementById('modal-live-score').textContent = currentScore;
+                        flipped = [];
+
+                        if (matched === deck.length) {
+                            setTimeout(() => {
+                                const xp = awardXp(currentScore, currentScore);
+                                wrap.innerHTML = `
+                                    <div class="text-center py-8 space-y-4">
+                                        <div class="text-5xl">🧠</div>
+                                        <h4 class="text-2xl font-bold text-white">അഭിനന്ദനങ്ങൾ! എല്ലാം കണ്ടെത്തി!</h4>
+                                        <p class="text-cyan-300 font-bold">സ്കോർ: ${currentScore} (+${xp} XP)</p>
+                                        <button onclick="openGameModal('memory-match')" class="btn-neon-pink px-6 py-2.5 rounded-xl font-bold text-sm">വീണ്ടും കളിക്കാം</button>
+                                    </div>
+                                `;
+                            }, 500);
+                        }
+                    } else {
+                        setTimeout(() => {
+                            [a, b].forEach(item => {
+                                const el = document.getElementById(`mem-card-${item.idx}`);
+                                if (el) {
+                                    el.textContent = '❓';
+                                    el.classList.add('from-purple-600', 'to-pink-600');
+                                    el.classList.remove('bg-white/20');
+                                    el.dataset.flipped = 'false';
+                                }
+                            });
+                            flipped = [];
+                        }, 700);
+                    }
+                }
+            };
+        }
+
+        // --- 10. INITIALIZE APP ---
+        window.onload = function () {
+            loadState();
+            updateAllUI();
+        };
+    </script>
 </body>
 </html>
+```
